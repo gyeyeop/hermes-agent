@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://docs.mergify.com/mergify-configuration-schema.json
+# hermes-agent 자동 합치기 규칙. 2027-01-02 01:40 KST 실측: 이 저장소에는 규칙이 0개라 검수 없이도 병합 준비(CLEAN)로 보였어요.
+# 켜는 법: 만든 쪽이 초안을 풀고 → 문지기(tools gate/gatekeeper)가 검수자(키로 → Codex → CodeRabbit → 클로드 우선순위)에게 맡겨요.
+# 통과하고 남은 지적이 없으면 문지기가 queued 꼬리표와 검수 상태를 붙이고 저절로 합쳐져요.
+# 손으로 합칠 때도 같은 조건을 보게 merge_protections 를 두고, GitHub main 잠금(tools gate/door/locks.json)이
+# 「Mergify Merge Protections」 검사를 필수로 기다리게 하는 설정 적용은 별도 단계예요(설정 임의 변경 금지).
+# 시험·설계 상태는 이 저장소에 다는 쪽이 없어 조건에 넣지 않았어요. 넣으면 영영 못 합쳐요.
+merge_protections_settings:
+  post_comment: false
+  auto_merge_conditions:
+    - 'base = main'
+    - 'head-repo-full-name = gyeyeop/hermes-agent'
+    - '-from-fork'
+    - '-closed'
+    - '-draft'
+    - '-conflict'
+    - 'label = queued'
+    - 'check-success = 검수'
+    - '#check-failure = 0'
+    - '#changes-requested-reviews-by = 0'
+    - '-title ~= (?i)\[(대표님\s*승인\s*필요|보류|secret|security)\]'
+    - '-label ~= (?i)^(대표|대표님 승인 필요|보류|secret|security)$'
+    - '-files ~= ^\.github/(workflows|actions)/'
+
+merge_protections:
+  - name: main 기본 확인
+    if:
+      - 'base = main'
+    success_conditions:
+      - '-files ~= ^\.github/(workflows|actions)/'
+      - '-conflict'
+      - '#changes-requested-reviews-by = 0'
+      - '#check-failure = 0'
+      - 'label = queued'
+      - 'check-success = 검수'
+      - '-draft'
+      - '-title ~= (?i)\[(대표님\s*승인\s*필요|보류|secret|security)\]'
+      - '-label ~= (?i)^(대표|대표님 승인 필요|보류|secret|security)$'
