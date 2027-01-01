@@ -1,0 +1,14 @@
+name: probe-zipline
+on:
+  pull_request:
+    paths: [".github/workflows/probe-zipline.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: zipline
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 보조 시험 확인
+        run: echo "zipline probe ok" && uname -a && nproc
